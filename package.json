@@ -9,7 +9,7 @@
   "author": "GuruhTech",
   "license": "MIT",
   "dependencies": {
-    "@whiskeysockets/baileys": "6.7.24",
+    "@whiskeysockets/baileys": "7.0.2",
     "body-parser": "*",
     "dotenv": "*",
     "express": "*",

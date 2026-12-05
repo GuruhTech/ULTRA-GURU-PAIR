@@ -39,13 +39,20 @@ try {
 
 router.get('/', async (req, res) => {
     const id = pantherId();
-    let num = (req.query.number || '').replace(/[^0-9]/g, '');
+    let num = String(req.query.number || '')
+        .replace(/[\s\-().+]/g, '')
+        .replace(/[^0-9]/g, '')
+        .replace(/^00/, '');
     const sessionType = (req.query.type || 'short').toLowerCase();
     let responseSent = false;
     let sessionCleanedUp = false;
     let pairingDone = false;
-    let reconnectCount = 0;
-    const MAX_RECONNECTS = 10;
+
+    if (!/^\d{6,15}$/.test(num) || num.startsWith('0')) {
+        return res.status(400).json({
+            code: 'Invalid WhatsApp number. Use the country code and digits only, for example 254712345678.'
+        });
+    }
 
     async function cleanUpSession() {
         if (!sessionCleanedUp) {
@@ -76,7 +83,8 @@ router.get('/', async (req, res) => {
                 getMessage: async () => undefined,
                 markOnlineOnConnect: true,
                 connectTimeoutMs: 60000,
-                keepAliveIntervalMs: 30000
+                keepAliveIntervalMs: 30000,
+                defaultQueryTimeoutMs: 60000
             });
         } catch (err) {
             console.error(`[pair:${id}] pantherConnect failed:`, err.message);
@@ -167,20 +175,23 @@ router.get('/', async (req, res) => {
                 }
 
             } else if (connection === "close") {
-                if (pairingDone || statusCode === 401 || reconnectCount >= MAX_RECONNECTS) {
-                    await cleanUpSession();
-                    return;
+                // Never silently replace a pairing socket after the code was
+                // sent. A replacement socket creates a new code while the
+                // browser still displays the old one, which WhatsApp rejects
+                // as expired or invalid. Ask the user to request a fresh code.
+                if (!pairingDone) {
+                    console.warn(`[pair:${id}] Pairing socket closed (${statusCode || 'unknown'}); request a fresh code.`);
                 }
-                reconnectCount++;
-                await delay(5000);
-                PANTHER_PAIR_CODE();
+                await cleanUpSession();
             }
         });
 
         if (!Panther.authState.creds.registered) {
-            await delay(2000);
             try {
+                await Panther.waitForSocketOpen();
+                await delay(1500);
                 const code = await Panther.requestPairingCode(num);
+                if (!code) throw new Error('WhatsApp returned an empty pairing code');
                 console.log(`[pair:${id}] Got code: ${code}`);
                 if (!responseSent && !res.headersSent) {
                     res.json({ code: code, fallback: sessionType === 'short' && !isConfigured() });
@@ -189,7 +200,10 @@ router.get('/', async (req, res) => {
             } catch (codeErr) {
                 console.error(`[pair:${id}] requestPairingCode error:`, codeErr.message);
                 if (!responseSent && !res.headersSent) {
-                    res.status(500).json({ code: "Failed to generate pairing code" });
+                    res.status(502).json({
+                        code: "Failed to generate pairing code",
+                        message: codeErr.message
+                    });
                     responseSent = true;
                 }
                 await cleanUpSession();
