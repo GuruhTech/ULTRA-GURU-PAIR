@@ -176,7 +176,7 @@
       <a href="/qr" class="sidebar-link" style="background:rgba(0,168,132,0.1);border-color:var(--border-green);color:var(--green-light);"><i class="fas fa-qrcode"></i> QR Code</a>
       <a href="https://github.com/koyoteh/BLACK-PANTHER" target="_blank" class="sidebar-link"><i class="fab fa-github"></i> Black Panther</a>
       <a href="https://github.com/GuruhTech/ULTRA-GURU" target="_blank" class="sidebar-link"><i class="fab fa-github"></i> Ultra Guru</a>
-      <a href="https://whatsapp.com/channel/0029Vb7jauLHLHQbkcbcHi0e" target="_blank" class="sidebar-link"><i class="fab fa-whatsapp"></i> WA Channel</a>
+      <a href="https://whatsapp.com/channel/0029VbDh88NCMY0Fartkxm1g" target="_blank" class="sidebar-link"><i class="fab fa-whatsapp"></i> WA Channel</a>
     </div>
     <div class="px-5 pt-4" style="border-top:1px solid var(--border);">
       <p style="color:var(--text-secondary);font-size:0.75rem;">⚡ Powered by GuruTech Lab</p>
@@ -231,18 +231,6 @@
               </div>
             </div>
 
-            <!-- Short — optional -->
-            <div id="typeShort" onclick="selectType('short')" class="flex items-center justify-between px-4 py-2.5 rounded-xl cursor-pointer transition-all duration-200" style="background:transparent;border:1px dashed rgba(134,150,160,0.25);">
-              <div class="flex items-center gap-3">
-                <div class="w-7 h-7 rounded-lg flex items-center justify-center flex-shrink-0" style="background:var(--bg-panel);border:1px solid var(--border);">
-                  <i class="fas fa-database text-xs" style="color:var(--text-secondary);"></i>
-                </div>
-                <div>
-                  <p class="text-xs font-medium" style="color:var(--text-secondary);">Short Session <span class="text-xs font-normal ml-1 px-1.5 py-0.5 rounded" style="background:var(--bg-panel);color:var(--text-secondary);font-size:0.6rem;letter-spacing:0.05em;">OPTIONAL</span></p>
-                </div>
-              </div>
-              <div id="shortRadio" class="w-4 h-4 rounded-full border-2 flex-shrink-0" style="border-color:rgba(134,150,160,0.3);"></div>
-            </div>
           </div>
 
           <!-- Generate button -->
@@ -290,7 +278,7 @@
             <div class="space-y-2">
               <div class="guide-step">
                 <div class="guide-num">1</div>
-                <p class="text-xs" style="color:var(--text-secondary);">Choose your session type (Short or Long)</p>
+                <p class="text-xs" style="color:var(--text-secondary);">Use the recommended long session type</p>
               </div>
               <div class="guide-step">
                 <div class="guide-num">2</div>
@@ -347,7 +335,8 @@
         <div class="flex gap-2">
           <a href="https://github.com/koyoteh/BLACK-PANTHER" target="_blank" class="social-icon"><i class="fab fa-github"></i></a>
           <a href="https://github.com/GuruhTech/ULTRA-GURU" target="_blank" class="social-icon"><i class="fab fa-github"></i></a>
-          <a href="https://whatsapp.com/channel/0029Vb7jauLHLHQbkcbcHi0e" target="_blank" class="social-icon"><i class="fab fa-whatsapp"></i></a>
+          <a href="https://official.gurutechlab.co.ke" target="_blank" rel="noopener" class="social-icon" title="Official Website"><i class="fas fa-globe"></i></a>
+          <a href="https://whatsapp.com/channel/0029VbDh88NCMY0Fartkxm1g" target="_blank" rel="noopener" class="social-icon" title="WhatsApp Channel"><i class="fab fa-whatsapp"></i></a>
         </div>
       </div>
     </footer>
@@ -374,32 +363,12 @@
     function selectType(type) {
       selectedType = type;
       const longCard  = document.getElementById('typeLong');
-      const shortCard = document.getElementById('typeShort');
       const longRadio  = document.getElementById('longRadio');
-      const shortRadio = document.getElementById('shortRadio');
-      if (type === 'long') {
-        longCard.style.background = 'rgba(0,168,132,0.13)';
-        longCard.style.border     = '1.5px solid var(--green)';
-        longRadio.style.background    = 'var(--green)';
-        longRadio.style.borderColor   = 'var(--green)';
-        longRadio.innerHTML = '<div class="w-1.5 h-1.5 rounded-full bg-white"></div>';
-        shortCard.style.background = 'transparent';
-        shortCard.style.border     = '1px dashed rgba(134,150,160,0.25)';
-        shortRadio.style.background  = 'transparent';
-        shortRadio.style.borderColor = 'rgba(134,150,160,0.3)';
-        shortRadio.innerHTML = '';
-      } else {
-        shortCard.style.background = 'rgba(0,168,132,0.08)';
-        shortCard.style.border     = '1.5px solid var(--green)';
-        shortRadio.style.background  = 'var(--green)';
-        shortRadio.style.borderColor = 'var(--green)';
-        shortRadio.innerHTML = '<div class="w-1.5 h-1.5 rounded-full bg-white"></div>';
-        longCard.style.background = 'transparent';
-        longCard.style.border     = '1px dashed rgba(134,150,160,0.25)';
-        longRadio.style.background   = 'transparent';
-        longRadio.style.borderColor  = 'rgba(134,150,160,0.3)';
-        longRadio.innerHTML = '';
-      }
+      longCard.style.background = 'rgba(0,168,132,0.13)';
+      longCard.style.border = '1.5px solid var(--green)';
+      longRadio.style.background = 'var(--green)';
+      longRadio.style.borderColor = 'var(--green)';
+      longRadio.innerHTML = '<div class="w-1.5 h-1.5 rounded-full bg-white"></div>';
     }
 
     function startQR() {
