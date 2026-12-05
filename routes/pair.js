@@ -43,10 +43,12 @@ router.get('/', async (req, res) => {
         .replace(/[\s\-().+]/g, '')
         .replace(/[^0-9]/g, '')
         .replace(/^00/, '');
-    const sessionType = (req.query.type || 'short').toLowerCase();
+    const sessionType = (req.query.type || 'long').toLowerCase();
     let responseSent = false;
     let sessionCleanedUp = false;
     let pairingDone = false;
+    let pairingRequested = false;
+    let lastCredsSave = Promise.resolve();
 
     if (!/^\d{6,15}$/.test(num) || num.startsWith('0')) {
         return res.status(400).json({
@@ -76,7 +78,7 @@ router.get('/', async (req, res) => {
                 },
                 printQRInTerminal: false,
                 logger: pinoLogger,
-                browser: Browsers.android("Chrome"),
+                browser: Browsers.macOS("Desktop"),
                 syncFullHistory: false,
                 generateHighQualityLinkPreview: true,
                 shouldIgnoreJid: jid => !!jid?.endsWith('@g.us'),
@@ -96,11 +98,41 @@ router.get('/', async (req, res) => {
             return;
         }
 
-        Panther.ev.on('creds.update', saveCreds);
+        Panther.ev.on('creds.update', () => {
+            lastCredsSave = saveCreds().catch((err) => {
+                console.error(`[pair:${id}] Credential save failed:`, err.message);
+            });
+        });
 
         Panther.ev.on("connection.update", async (s) => {
-            const { connection, lastDisconnect } = s;
+            const { connection, lastDisconnect, qr } = s;
             const statusCode = lastDisconnect?.error?.output?.statusCode;
+
+            // WhatsApp emits the first QR reference when the socket is ready
+            // for a pairing-code request. Requesting earlier can produce a
+            // code that the phone rejects as expired or invalid.
+            if (qr && !pairingRequested && !Panther.authState.creds.registered) {
+                pairingRequested = true;
+                try {
+                    const code = await Panther.requestPairingCode(num);
+                    if (!code) throw new Error('WhatsApp returned an empty pairing code');
+                    console.log(`[pair:${id}] Got code: ${code}`);
+                    if (!responseSent && !res.headersSent) {
+                        res.json({ code: code, fallback: sessionType === 'short' && !isConfigured() });
+                        responseSent = true;
+                    }
+                } catch (codeErr) {
+                    console.error(`[pair:${id}] requestPairingCode error:`, codeErr.message);
+                    if (!responseSent && !res.headersSent) {
+                        res.status(502).json({
+                            code: "Failed to generate pairing code",
+                            message: codeErr.message
+                        });
+                        responseSent = true;
+                    }
+                    await cleanUpSession();
+                }
+            }
 
             if (connection === "open") {
                 pairingDone = true;
@@ -179,6 +211,14 @@ router.get('/', async (req, res) => {
                 // sent. A replacement socket creates a new code while the
                 // browser still displays the old one, which WhatsApp rejects
                 // as expired or invalid. Ask the user to request a fresh code.
+                if (statusCode === 515) {
+                    // 515 means WhatsApp accepted the pairing and asks the
+                    // client to reconnect with the newly saved credentials.
+                    await lastCredsSave;
+                    console.log(`[pair:${id}] Pairing accepted; reconnecting with saved credentials.`);
+                    await delay(100);
+                    return PANTHER_PAIR_CODE();
+                }
                 if (!pairingDone) {
                     console.warn(`[pair:${id}] Pairing socket closed (${statusCode || 'unknown'}); request a fresh code.`);
                 }
@@ -186,29 +226,7 @@ router.get('/', async (req, res) => {
             }
         });
 
-        if (!Panther.authState.creds.registered) {
-            try {
-                await Panther.waitForSocketOpen();
-                await delay(1500);
-                const code = await Panther.requestPairingCode(num);
-                if (!code) throw new Error('WhatsApp returned an empty pairing code');
-                console.log(`[pair:${id}] Got code: ${code}`);
-                if (!responseSent && !res.headersSent) {
-                    res.json({ code: code, fallback: sessionType === 'short' && !isConfigured() });
-                    responseSent = true;
-                }
-            } catch (codeErr) {
-                console.error(`[pair:${id}] requestPairingCode error:`, codeErr.message);
-                if (!responseSent && !res.headersSent) {
-                    res.status(502).json({
-                        code: "Failed to generate pairing code",
-                        message: codeErr.message
-                    });
-                    responseSent = true;
-                }
-                await cleanUpSession();
-            }
-        } else {
+        if (Panther.authState.creds.registered) {
             console.log(`[pair:${id}] Creds already registered — awaiting reconnect/open`);
         }
     }
