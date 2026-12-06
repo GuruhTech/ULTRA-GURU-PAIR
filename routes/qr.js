@@ -5,7 +5,7 @@ const {
 } = require('../panther');
 const { SESSION_PREFIX, PANTHER_SESSION_PREFIX, GC_JID, BOT_REPO, WA_CHANNEL, HOST_LINK, MSG_FOOTER } = require('../config');
 const QRCode = require('qrcode');
-const { encodeSession } = require('../panther/sessionStore');
+const zlib = require('zlib');
 const express = require('express');
 const path = require('path');
 const fs = require('fs');
@@ -196,7 +196,8 @@ router.get('/session', async (req, res) => {
                     }
 
                     try {
-                        const sessionId = await encodeSession(sessionData, sessionPrefix);
+                        // Gzip-compressed session, text-encoded so it can be sent as a message.
+                    const sessionId = sessionPrefix + zlib.gzipSync(sessionData, { level: 9 }).toString('base64');
                         let sessionSent = false;
                         let sendAttempts = 0;
 
