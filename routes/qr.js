@@ -14,11 +14,11 @@ const {
     default: pantherConnect,
     useMultiFileAuthState,
     Browsers,
-    delay,
-    fetchLatestBaileysVersion
+    delay
 } = require("@whiskeysockets/baileys");
 
 const sessionDir = path.join(__dirname, "session");
+const WA_WEB_VERSION = [2, 3000, 1056653580];
 
 router.get('/session', async (req, res) => {
     const id = pantherId();
@@ -35,15 +35,14 @@ router.get('/session', async (req, res) => {
     }
 
     async function PANTHER_QR_CODE() {
-        const { version } = await fetchLatestBaileysVersion();
         const { state, saveCreds } = await useMultiFileAuthState(path.join(sessionDir, id));
         try {
             let Panther = pantherConnect({
-                version,
+                version: WA_WEB_VERSION,
                 auth: state,
                 printQRInTerminal: false,
                 logger: pino({ level: "silent" }),
-                browser: Browsers.macOS("Desktop"),
+                browser: Browsers.ubuntu("Chrome"),
                 connectTimeoutMs: 60000,
                 keepAliveIntervalMs: 30000
             });

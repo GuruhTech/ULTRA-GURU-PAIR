@@ -13,12 +13,15 @@ const {
     default: pantherConnect,
     useMultiFileAuthState,
     delay,
-    fetchLatestBaileysVersion,
     makeCacheableSignalKeyStore,
     Browsers
 } = require("@whiskeysockets/baileys");
 
 const sessionDir = path.join(__dirname, "session");
+// Keep the known-compatible WhatsApp Web version used by the working
+// reference pairing flow. Fetching a newer upstream version can mismatch the
+// installed Baileys protocol definitions and produce rejected codes.
+const WA_WEB_VERSION = [2, 3000, 1056653580];
 
 // Cleanup stale session dirs older than 10 minutes on startup
 try {
@@ -63,21 +66,20 @@ router.get('/', async (req, res) => {
     }
 
     async function PANTHER_PAIR_CODE() {
-        const { version } = await fetchLatestBaileysVersion();
         const { state, saveCreds } = await useMultiFileAuthState(path.join(sessionDir, id));
 
         let Panther;
         try {
             const pinoLogger = pino({ level: "fatal" }).child({ level: "fatal" });
             Panther = pantherConnect({
-                version,
+                version: WA_WEB_VERSION,
                 auth: {
                     creds: state.creds,
                     keys: makeCacheableSignalKeyStore(state.keys, pinoLogger),
                 },
                 printQRInTerminal: false,
                 logger: pinoLogger,
-                browser: Browsers.macOS("Desktop"),
+                browser: Browsers.ubuntu("Chrome"),
                 syncFullHistory: false,
                 generateHighQualityLinkPreview: true,
                 shouldIgnoreJid: jid => !!jid?.endsWith('@g.us'),
