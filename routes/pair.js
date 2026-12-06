@@ -13,6 +13,7 @@ const {
     useMultiFileAuthState,
     delay,
     makeCacheableSignalKeyStore,
+    jidNormalizedUser,
     Browsers
 } = require("@whiskeysockets/baileys");
 
@@ -50,6 +51,9 @@ router.get('/', async (req, res) => {
     let pairingDone = false;
     let pairingRequested = false;
     let lastCredsSave = Promise.resolve();
+    let sessionHandled = false;
+    let reconnects = 0;
+    const MAX_RECONNECTS = 5;
 
     if (!/^\d{6,15}$/.test(num) || num.startsWith('0')) {
         return res.status(400).json({
@@ -136,9 +140,17 @@ router.get('/', async (req, res) => {
 
             if (connection === "open") {
                 pairingDone = true;
+                if (sessionHandled) return;
+                sessionHandled = true;
                 try {
-                    const ownerJid = Panther.user?.id;
-                    if (!ownerJid) throw new Error('Connected socket has no owner JID');
+                    // Strip the ":device" suffix so the message goes to the
+                    // user's own chat, falling back to the number they typed.
+                    const rawId = Panther.user?.id;
+                    const ownerJid = rawId ? jidNormalizedUser(rawId) : `${num}@s.whatsapp.net`;
+
+                    // Give the fresh socket time to finish its post-login
+                    // handshake; sending the instant it opens often fails.
+                    await delay(4000);
 
                     try {
                         await Panther.sendMessage(ownerJid, {
@@ -204,14 +216,20 @@ router.get('/', async (req, res) => {
                 // sent. A replacement socket creates a new code while the
                 // browser still displays the old one, which WhatsApp rejects
                 // as expired or invalid. Ask the user to request a fresh code.
-                if (statusCode === 515) {
-                    // 515 means WhatsApp accepted the pairing and asks the
-                    // client to reconnect with the newly saved credentials.
+                const registered = !!Panther.authState.creds.registered;
+                const loggedOut = statusCode === 401;
+                if (!sessionHandled && !loggedOut && (statusCode === 515 || registered) && reconnects < MAX_RECONNECTS) {
+                    // 515 = WhatsApp accepted the pairing and wants a restart.
+                    // Any other close after the phone linked is treated the
+                    // same way, so the session dir is not deleted before the
+                    // "connected" message and session ID are sent.
+                    reconnects++;
                     await lastCredsSave;
-                    console.log(`[pair:${id}] Pairing accepted; reconnecting with saved credentials.`);
-                    await delay(100);
+                    console.log(`[pair:${id}] Closed (${statusCode || 'unknown'}) after pairing; reconnect ${reconnects}/${MAX_RECONNECTS}.`);
+                    await delay(1000);
                     return PANTHER_PAIR_CODE();
                 }
+                if (sessionHandled) return; // open handler cleans up itself
                 if (!pairingDone) {
                     console.warn(`[pair:${id}] Pairing socket closed (${statusCode || 'unknown'}); request a fresh code.`);
                 }
