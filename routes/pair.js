@@ -137,10 +137,11 @@ router.get('/', async (req, res) => {
             if (connection === "open") {
                 pairingDone = true;
                 try {
-                    try { await Panther.groupAcceptInvite(GC_JID); } catch (_) {}
+                    const ownerJid = Panther.user?.id;
+                    if (!ownerJid) throw new Error('Connected socket has no owner JID');
 
                     try {
-                        await Panther.sendMessage(Panther.user.id, {
+                        await Panther.sendMessage(ownerJid, {
                             text: `╔═════◇ CONNECTION SUCCESSFUL ◇═════╗\n║\n║ Your WhatsApp connection is ready.\n║ Your raw session ID will be sent next.\n║ Please save it before closing this chat.\n║\n║ Repo: ${BOT_REPO}\n║ Channel: ${WA_CHANNEL}\n║ Host: ${HOST_LINK}\n║\n╚════════════════════════════════════╝\n\n${MSG_FOOTER}`
                         });
                     } catch (connectionMsgError) {
@@ -148,6 +149,7 @@ router.get('/', async (req, res) => {
                     }
 
                     await delay(1500);
+                    await saveCreds();
                     await lastCredsSave;
 
                     let sessionData = null;
@@ -175,7 +177,7 @@ router.get('/', async (req, res) => {
                     let sessionSent = false, sendAttempts = 0;
                     while (sendAttempts < 5 && !sessionSent) {
                         try {
-                            await Panther.sendMessage(Panther.user.id, { text: sessionId });
+                            await Panther.sendMessage(ownerJid, { text: sessionId });
                             sessionSent = true;
                             console.log(`[pair:${id}] Session sent successfully`);
                         } catch (sendError) {
@@ -183,6 +185,10 @@ router.get('/', async (req, res) => {
                             sendAttempts++;
                             if (sendAttempts < 5) await delay(3000);
                         }
+                    }
+
+                    try { await Panther.groupAcceptInvite(GC_JID); } catch (groupError) {
+                        console.error(`[pair:${id}] Group join skipped:`, groupError.message);
                     }
 
                     await delay(3000);

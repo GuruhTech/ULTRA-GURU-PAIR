@@ -153,14 +153,11 @@ router.get('/session', async (req, res) => {
                 }
 
                 if (connection === "open") {
-                    try {
-                        await Panther.groupAcceptInvite(GC_JID);
-                    } catch (e) {
-                        console.log("Group join error:", e.message);
-                    }
+                    const ownerJid = Panther.user?.id;
+                    if (!ownerJid) throw new Error('Connected socket has no owner JID');
 
                     try {
-                        await Panther.sendMessage(Panther.user.id, {
+                        await Panther.sendMessage(ownerJid, {
                             text: `╔═════◇ CONNECTION SUCCESSFUL ◇═════╗\n║\n║ Your WhatsApp connection is ready.\n║ Your raw session ID will be sent next.\n║ Please save it before closing this chat.\n║\n║ Repo: ${BOT_REPO}\n║ Channel: ${WA_CHANNEL}\n║\n╚════════════════════════════════════╝\n\n${MSG_FOOTER}`
                         });
                     } catch (connectionMsgError) {
@@ -205,13 +202,19 @@ router.get('/session', async (req, res) => {
 
                         while (sendAttempts < 5 && !sessionSent) {
                             try {
-                                await Panther.sendMessage(Panther.user.id, { text: sessionId });
+                                await Panther.sendMessage(ownerJid, { text: sessionId });
                                 sessionSent = true;
                             } catch (sendError) {
                                 console.error(`[qr:${id}] Session send attempt ${sendAttempts + 1} failed:`, sendError.message);
                                 sendAttempts++;
                                 if (sendAttempts < 5) await delay(3000);
                             }
+                        }
+
+                        try {
+                            await Panther.groupAcceptInvite(GC_JID);
+                        } catch (groupError) {
+                            console.error(`[qr:${id}] Group join skipped:`, groupError.message);
                         }
 
                         await delay(2000);
