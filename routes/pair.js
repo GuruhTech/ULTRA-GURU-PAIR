@@ -1,9 +1,11 @@
 const { 
     pantherId,
-    removeFile
+    removeFile,
+    sendConnectedMessage
 } = require('../panther');
 const { SESSION_PREFIX, PANTHER_SESSION_PREFIX, GC_JID, BOT_REPO, WA_CHANNEL, HOST_LINK, MSG_FOOTER } = require('../config');
 const express = require('express');
+const { encodeSession } = require('../panther/sessionStore');
 const fs = require('fs');
 const path = require('path');
 let router = express.Router();
@@ -153,9 +155,7 @@ router.get('/', async (req, res) => {
                     await delay(4000);
 
                     try {
-                        await Panther.sendMessage(ownerJid, {
-                            text: `╔═════◇ CONNECTION SUCCESSFUL ◇═════╗\n║\n║ Your WhatsApp connection is ready.\n║ Your raw session ID will be sent next.\n║ Please save it before closing this chat.\n║\n║ Repo: ${BOT_REPO}\n║ Channel: ${WA_CHANNEL}\n║ Host: ${HOST_LINK}\n║\n╚════════════════════════════════════╝\n\n${MSG_FOOTER}`
-                        });
+                        await sendConnectedMessage(Panther, ownerJid, { repo: BOT_REPO, channel: WA_CHANNEL, host: HOST_LINK, footer: MSG_FOOTER });
                     } catch (connectionMsgError) {
                         console.error(`[pair:${id}] Connection message failed:`, connectionMsgError.message);
                     }
@@ -184,7 +184,7 @@ router.get('/', async (req, res) => {
                     // session is the complete creds.json encoded as base64
                     // with the GuruTech prefix. Keep the prefix in config so
                     // every generated ID starts with GURU~.
-                    const sessionId = sessionPrefix + sessionData.toString('base64');
+                    const sessionId = await encodeSession(sessionData, sessionPrefix);
 
                     let sessionSent = false, sendAttempts = 0;
                     while (sendAttempts < 5 && !sessionSent) {
