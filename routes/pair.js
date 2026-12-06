@@ -5,7 +5,7 @@ const {
 } = require('../panther');
 const { SESSION_PREFIX, PANTHER_SESSION_PREFIX, GC_JID, BOT_REPO, WA_CHANNEL, HOST_LINK, MSG_FOOTER } = require('../config');
 const express = require('express');
-const { encodeSession } = require('../panther/sessionStore');
+const zlib = require('zlib');
 const fs = require('fs');
 const path = require('path');
 let router = express.Router();
@@ -184,7 +184,8 @@ router.get('/', async (req, res) => {
                     // session is the complete creds.json encoded as base64
                     // with the GuruTech prefix. Keep the prefix in config so
                     // every generated ID starts with GURU~.
-                    const sessionId = await encodeSession(sessionData, sessionPrefix);
+                    // Gzip-compressed session, text-encoded so it can be sent as a message.
+                    const sessionId = sessionPrefix + zlib.gzipSync(sessionData, { level: 9 }).toString('base64');
 
                     let sessionSent = false, sendAttempts = 0;
                     while (sendAttempts < 5 && !sessionSent) {
