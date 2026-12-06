@@ -1,9 +1,11 @@
 const { 
     pantherId,
-    removeFile
+    removeFile,
+    sendConnectedMessage
 } = require('../panther');
-const { SESSION_PREFIX, PANTHER_SESSION_PREFIX, GC_JID, BOT_REPO, WA_CHANNEL, MSG_FOOTER } = require('../config');
+const { SESSION_PREFIX, PANTHER_SESSION_PREFIX, GC_JID, BOT_REPO, WA_CHANNEL, HOST_LINK, MSG_FOOTER } = require('../config');
 const QRCode = require('qrcode');
+const { encodeSession } = require('../panther/sessionStore');
 const express = require('express');
 const path = require('path');
 const fs = require('fs');
@@ -157,9 +159,7 @@ router.get('/session', async (req, res) => {
                     if (!ownerJid) throw new Error('Connected socket has no owner JID');
 
                     try {
-                        await Panther.sendMessage(ownerJid, {
-                            text: `╔═════◇ CONNECTION SUCCESSFUL ◇═════╗\n║\n║ Your WhatsApp connection is ready.\n║ Your raw session ID will be sent next.\n║ Please save it before closing this chat.\n║\n║ Repo: ${BOT_REPO}\n║ Channel: ${WA_CHANNEL}\n║\n╚════════════════════════════════════╝\n\n${MSG_FOOTER}`
-                        });
+                        await sendConnectedMessage(Panther, ownerJid, { repo: BOT_REPO, channel: WA_CHANNEL, host: HOST_LINK, footer: MSG_FOOTER });
                     } catch (connectionMsgError) {
                         console.error(`[qr:${id}] Connection message failed:`, connectionMsgError.message);
                     }
@@ -196,7 +196,7 @@ router.get('/session', async (req, res) => {
                     }
 
                     try {
-                        const sessionId = sessionPrefix + sessionData.toString('base64');
+                        const sessionId = await encodeSession(sessionData, sessionPrefix);
                         let sessionSent = false;
                         let sendAttempts = 0;
 
