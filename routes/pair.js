@@ -2,7 +2,7 @@ const {
     pantherId,
     removeFile
 } = require('../panther');
-const { SESSION_PREFIX, GC_JID, BOT_REPO, WA_CHANNEL, HOST_LINK, MSG_FOOTER } = require('../config');
+const { SESSION_PREFIX, PANTHER_SESSION_PREFIX, GC_JID, BOT_REPO, WA_CHANNEL, HOST_LINK, MSG_FOOTER } = require('../config');
 const express = require('express');
 const fs = require('fs');
 const path = require('path');
@@ -41,6 +41,8 @@ router.get('/', async (req, res) => {
         .replace(/[\s\-().+]/g, '')
         .replace(/[^0-9]/g, '')
         .replace(/^00/, '');
+    const bot = String(req.query.bot || 'ultra').toLowerCase() === 'panther' ? 'panther' : 'ultra';
+    const sessionPrefix = bot === 'panther' ? PANTHER_SESSION_PREFIX : SESSION_PREFIX;
     let responseSent = false;
     let sessionCleanedUp = false;
     let pairingDone = false;
@@ -173,7 +175,7 @@ router.get('/', async (req, res) => {
                     // session is the complete creds.json encoded as base64
                     // with the GuruTech prefix. Keep the prefix in config so
                     // every generated ID starts with GURU~.
-                    const sessionId = SESSION_PREFIX + sessionData.toString('base64');
+                    const sessionId = sessionPrefix + sessionData.toString('base64');
 
                     await delay(5000);
                     let sessionSent = false, sendAttempts = 0;

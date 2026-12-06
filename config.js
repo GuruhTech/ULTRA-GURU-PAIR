@@ -8,7 +8,9 @@ require('dotenv').config({
 
 module.exports = {
     PORT: process.env.PORT || 50900,
-    SESSION_PREFIX: "GURU~",
+    SESSION_PREFIX: "Guru~",
+    GURU_SESSION_PREFIX: "Guru~",
+    PANTHER_SESSION_PREFIX: "Panther~",
     GC_JID: process.env.GC_JID || "120363423900965397@g.us",
     DATABASE_URL: process.env.DATABASE_URL || "",
     BOT_REPO: process.env.BOT_REPO || "https://github.com/GuruhTech/ULTRA-GURU",

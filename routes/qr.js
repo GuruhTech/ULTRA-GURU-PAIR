@@ -2,7 +2,7 @@ const {
     pantherId,
     removeFile
 } = require('../panther');
-const { SESSION_PREFIX, GC_JID, BOT_REPO, WA_CHANNEL, MSG_FOOTER } = require('../config');
+const { SESSION_PREFIX, PANTHER_SESSION_PREFIX, GC_JID, BOT_REPO, WA_CHANNEL, MSG_FOOTER } = require('../config');
 const QRCode = require('qrcode');
 const express = require('express');
 const path = require('path');
@@ -22,6 +22,8 @@ const sessionDir = path.join(__dirname, "session");
 
 router.get('/session', async (req, res) => {
     const id = pantherId();
+    const bot = String(req.query.bot || 'ultra').toLowerCase() === 'panther' ? 'panther' : 'ultra';
+    const sessionPrefix = bot === 'panther' ? PANTHER_SESSION_PREFIX : SESSION_PREFIX;
     let responseSent = false;
     let sessionCleanedUp = false;
 
@@ -191,7 +193,7 @@ router.get('/session', async (req, res) => {
                     }
 
                     try {
-                        const sessionId = SESSION_PREFIX + sessionData.toString('base64');
+                        const sessionId = sessionPrefix + sessionData.toString('base64');
 
                         let msgText, msgButtons;
                         msgText = `*SESSION ID ✅*\n\n${sessionId}`;

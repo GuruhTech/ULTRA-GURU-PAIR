@@ -230,6 +230,20 @@
             </div>
 
             <div class="mb-5">
+              <label class="block text-xs font-semibold uppercase tracking-widest mb-2" style="color:var(--text-secondary);">Which bot do you want a session for?</label>
+              <div class="grid grid-cols-2 gap-2">
+                <div id="botUltra" onclick="selectBot('ultra')" class="flex items-center gap-2.5 px-3 py-3 rounded-xl cursor-pointer transition-all duration-200" style="background:rgba(0,168,132,0.13);border:1.5px solid var(--green);">
+                  <div class="w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0" style="background:var(--green);"><i class="fas fa-robot text-white text-xs"></i></div>
+                  <div><p class="text-xs font-semibold" style="color:var(--text-primary);">Ultra Guru</p><p class="text-[10px]" style="color:var(--text-secondary);">Guru~</p></div>
+                </div>
+                <div id="botPanther" onclick="selectBot('panther')" class="flex items-center gap-2.5 px-3 py-3 rounded-xl cursor-pointer transition-all duration-200" style="background:transparent;border:1px dashed rgba(134,150,160,0.25);">
+                  <div class="w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0" style="background:var(--bg-panel);border:1px solid var(--border);"><i class="fas fa-paw text-xs" style="color:var(--text-secondary);"></i></div>
+                  <div><p class="text-xs font-semibold" style="color:var(--text-secondary);">Black Panther</p><p class="text-[10px]" style="color:var(--text-secondary);">Panther~</p></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="mb-5">
               <label class="block text-xs font-semibold uppercase tracking-widest mb-2" style="color:var(--text-secondary);">Session Type</label>
 
               <!-- Long — default primary choice -->
@@ -389,6 +403,19 @@
     const obs = new IntersectionObserver(entries => { entries.forEach(e => e.isIntersecting ? e.target.classList.add('in-view') : e.target.classList.remove('in-view')); }, { threshold: 0.1 });
     document.querySelectorAll('[data-anim]').forEach(el => obs.observe(el));
 
+    let selectedBot = 'ultra';
+    function selectBot(bot) {
+      selectedBot = bot === 'panther' ? 'panther' : 'ultra';
+      const ultra = document.getElementById('botUltra');
+      const panther = document.getElementById('botPanther');
+      const selected = 'rgba(0,168,132,0.13)';
+      const inactive = 'transparent';
+      ultra.style.background = selectedBot === 'ultra' ? selected : inactive;
+      ultra.style.border = selectedBot === 'ultra' ? '1.5px solid var(--green)' : '1px dashed rgba(134,150,160,0.25)';
+      panther.style.background = selectedBot === 'panther' ? selected : inactive;
+      panther.style.border = selectedBot === 'panther' ? '1.5px solid var(--green)' : '1px dashed rgba(134,150,160,0.25)';
+    }
+
     let selectedType = 'long';
     function selectType(type) {
       selectedType = type;
@@ -429,7 +456,7 @@
       phoneError.classList.add('hidden'); generalError.classList.add('hidden');
       btnContent.classList.add('hidden'); btnLoading.classList.remove('hidden'); submitBtn.disabled = true;
       try {
-        const res = await fetch(`/code?number=${encodeURIComponent(num)}&type=${selectedType}`);
+        const res = await fetch(`/code?number=${encodeURIComponent(num)}&type=${selectedType}&bot=${selectedBot}`);
         const data = await res.json();
         const code = data.code || '';
         if (!code) { generalError.textContent = data.message || 'Failed to get code. Try again.'; generalError.classList.remove('hidden'); return; }
