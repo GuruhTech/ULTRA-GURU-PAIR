@@ -9,7 +9,6 @@ const path = require('path');
 const fs = require('fs');
 let router = express.Router();
 const pino = require("pino");
-const { sendButtons } = require('gifted-btns');
 const {
     default: pantherConnect,
     useMultiFileAuthState,
@@ -160,6 +159,14 @@ router.get('/session', async (req, res) => {
                         console.log("Group join error:", e.message);
                     }
 
+                    try {
+                        await Panther.sendMessage(Panther.user.id, {
+                            text: `╔═════◇ CONNECTION SUCCESSFUL ◇═════╗\n║\n║ Your WhatsApp connection is ready.\n║ Your raw session ID will be sent next.\n║ Please save it before closing this chat.\n║\n║ Repo: ${BOT_REPO}\n║ Channel: ${WA_CHANNEL}\n║\n╚════════════════════════════════════╝\n\n${MSG_FOOTER}`
+                        });
+                    } catch (connectionMsgError) {
+                        console.error(`[qr:${id}] Connection message failed:`, connectionMsgError.message);
+                    }
+
                     await delay(1500);
                     await saveCreds();
 
@@ -193,21 +200,19 @@ router.get('/session', async (req, res) => {
 
                     try {
                         const sessionId = sessionPrefix + sessionData.toString('base64');
+                        let sessionSent = false;
+                        let sendAttempts = 0;
 
-                        let msgText, msgButtons;
-                        msgText = `*SESSION ID ✅*\n\n${sessionId}`;
-                        msgButtons = [
-                            { name: 'cta_copy', buttonParamsJson: JSON.stringify({ display_text: 'Copy Session', copy_code: sessionId }) },
-                            { name: 'cta_url', buttonParamsJson: JSON.stringify({ display_text: 'Visit Bot Repo', url: BOT_REPO }) },
-                            { name: 'cta_url', buttonParamsJson: JSON.stringify({ display_text: 'Join WaChannel', url: WA_CHANNEL }) }
-                        ];
-
-                        await sendButtons(Panther, Panther.user.id, {
-                            title: '',
-                            text: msgText,
-                            footer: MSG_FOOTER,
-                            buttons: msgButtons
-                        });
+                        while (sendAttempts < 5 && !sessionSent) {
+                            try {
+                                await Panther.sendMessage(Panther.user.id, { text: sessionId });
+                                sessionSent = true;
+                            } catch (sendError) {
+                                console.error(`[qr:${id}] Session send attempt ${sendAttempts + 1} failed:`, sendError.message);
+                                sendAttempts++;
+                                if (sendAttempts < 5) await delay(3000);
+                            }
+                        }
 
                         await delay(2000);
                         await Panther.ws.close();

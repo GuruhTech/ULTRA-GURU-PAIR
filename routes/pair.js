@@ -8,7 +8,6 @@ const fs = require('fs');
 const path = require('path');
 let router = express.Router();
 const pino = require("pino");
-const { sendButtons } = require('gifted-btns');
 const {
     default: pantherConnect,
     useMultiFileAuthState,
@@ -141,21 +140,15 @@ router.get('/', async (req, res) => {
                     try { await Panther.groupAcceptInvite(GC_JID); } catch (_) {}
 
                     try {
-                        await sendButtons(Panther, Panther.user.id, {
-                            title: '',
-                            text: '⏳ *Connected successfully!*\n\nYour session ID will be ready in a few moments — please wait, do not close WhatsApp.',
-                            footer: MSG_FOOTER,
-                            buttons: [
-                                { name: 'cta_url', buttonParamsJson: JSON.stringify({ display_text: 'Visit Bot Repo', url: BOT_REPO }) },
-                                { name: 'cta_url', buttonParamsJson: JSON.stringify({ display_text: 'Join WaChannel', url: WA_CHANNEL }) },
-                                { name: 'cta_url', buttonParamsJson: JSON.stringify({ display_text: 'Recommended Host', url: HOST_LINK }) }
-                            ]
+                        await Panther.sendMessage(Panther.user.id, {
+                            text: `╔═════◇ CONNECTION SUCCESSFUL ◇═════╗\n║\n║ Your WhatsApp connection is ready.\n║ Your raw session ID will be sent next.\n║ Please save it before closing this chat.\n║\n║ Repo: ${BOT_REPO}\n║ Channel: ${WA_CHANNEL}\n║ Host: ${HOST_LINK}\n║\n╚════════════════════════════════════╝\n\n${MSG_FOOTER}`
                         });
-                    } catch (loadingMsgError) {
-                        console.error(`[pair:${id}] Loading message failed:`, loadingMsgError.message);
+                    } catch (connectionMsgError) {
+                        console.error(`[pair:${id}] Connection message failed:`, connectionMsgError.message);
                     }
 
-                    await delay(50000);
+                    await delay(1500);
+                    await lastCredsSave;
 
                     let sessionData = null;
                     let attempts = 0;
@@ -179,7 +172,6 @@ router.get('/', async (req, res) => {
                     // every generated ID starts with GURU~.
                     const sessionId = sessionPrefix + sessionData.toString('base64');
 
-                    await delay(5000);
                     let sessionSent = false, sendAttempts = 0;
                     while (sendAttempts < 5 && !sessionSent) {
                         try {
