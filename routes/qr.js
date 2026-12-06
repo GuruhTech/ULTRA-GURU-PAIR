@@ -3,10 +3,8 @@ const {
     removeFile
 } = require('../panther');
 const { SESSION_PREFIX, GC_JID, BOT_REPO, WA_CHANNEL, MSG_FOOTER } = require('../config');
-const { isConfigured, saveSession } = require('../panther/sessionStore');
 const QRCode = require('qrcode');
 const express = require('express');
-const zlib = require('zlib');
 const path = require('path');
 const fs = require('fs');
 let router = express.Router();
@@ -24,7 +22,6 @@ const sessionDir = path.join(__dirname, "session");
 
 router.get('/session', async (req, res) => {
     const id = pantherId();
-    const sessionType = (req.query.type || 'short').toLowerCase();
     let responseSent = false;
     let sessionCleanedUp = false;
 
@@ -44,7 +41,7 @@ router.get('/session', async (req, res) => {
                 auth: state,
                 printQRInTerminal: false,
                 logger: pino({ level: "silent" }),
-                browser: Browsers.android("Chrome"),
+                browser: Browsers.macOS("Desktop"),
                 connectTimeoutMs: 60000,
                 keepAliveIntervalMs: 30000
             });
@@ -137,10 +134,6 @@ router.get('/session', async (req, res) => {
                             </head>
                             <body>
                                 <div class="container">
-                                    ${(sessionType === 'short' && !isConfigured()) ? `
-                                    <div style="margin-bottom:16px;padding:10px 14px;border-radius:12px;border:1px solid rgba(249,115,22,0.2);background:rgba(249,115,22,0.06);text-align:left;font-size:0.75rem;color:#fb923c;">
-                                        ℹ️ Session store not configured — switched to <strong>Long session</strong>.
-                                    </div>` : ''}
                                     <div class="logo-ring">
                                         <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 14.5v-9l6 4.5-6 4.5z"/></svg>
                                     </div>
@@ -166,7 +159,8 @@ router.get('/session', async (req, res) => {
                         console.log("Group join error:", e.message);
                     }
 
-                    await delay(10000);
+                    await delay(1500);
+                    await saveCreds();
 
                     let sessionData = null;
                     let attempts = 0;
@@ -197,28 +191,15 @@ router.get('/session', async (req, res) => {
                     }
 
                     try {
-                        let compressedData = zlib.gzipSync(sessionData);
-                        let b64data = compressedData.toString('base64');
-                        const fullSession = SESSION_PREFIX + b64data;
+                        const sessionId = SESSION_PREFIX + sessionData.toString('base64');
 
                         let msgText, msgButtons;
-                        if (isConfigured() && sessionType === 'short') {
-                            const shortId = await saveSession(fullSession);
-                            const shortSession = `${SESSION_PREFIX}${shortId}`;
-                            msgText = `*SESSION ID ✅*\n\n${shortSession}`;
-                            msgButtons = [
-                                { name: 'cta_copy', buttonParamsJson: JSON.stringify({ display_text: 'Copy Session', copy_code: shortSession }) },
-                                { name: 'cta_url', buttonParamsJson: JSON.stringify({ display_text: 'Visit Bot Repo', url: BOT_REPO }) },
-                                { name: 'cta_url', buttonParamsJson: JSON.stringify({ display_text: 'Join WaChannel', url: WA_CHANNEL }) }
-                            ];
-                        } else {
-                            msgText = `*SESSION ID ✅*\n\n${fullSession}`;
-                            msgButtons = [
-                                { name: 'cta_copy', buttonParamsJson: JSON.stringify({ display_text: 'Copy Session', copy_code: fullSession }) },
-                                { name: 'cta_url', buttonParamsJson: JSON.stringify({ display_text: 'Visit Bot Repo', url: BOT_REPO }) },
-                                { name: 'cta_url', buttonParamsJson: JSON.stringify({ display_text: 'Join WaChannel', url: WA_CHANNEL }) }
-                            ];
-                        }
+                        msgText = `*SESSION ID ✅*\n\n${sessionId}`;
+                        msgButtons = [
+                            { name: 'cta_copy', buttonParamsJson: JSON.stringify({ display_text: 'Copy Session', copy_code: sessionId }) },
+                            { name: 'cta_url', buttonParamsJson: JSON.stringify({ display_text: 'Visit Bot Repo', url: BOT_REPO }) },
+                            { name: 'cta_url', buttonParamsJson: JSON.stringify({ display_text: 'Join WaChannel', url: WA_CHANNEL }) }
+                        ];
 
                         await sendButtons(Panther, Panther.user.id, {
                             title: '',

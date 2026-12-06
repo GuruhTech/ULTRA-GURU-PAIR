@@ -3,8 +3,6 @@ const {
     removeFile
 } = require('../panther');
 const { SESSION_PREFIX, GC_JID, BOT_REPO, WA_CHANNEL, HOST_LINK, MSG_FOOTER } = require('../config');
-const { isConfigured, saveSession } = require('../panther/sessionStore');
-const zlib = require('zlib');
 const express = require('express');
 const fs = require('fs');
 const path = require('path');
@@ -43,7 +41,6 @@ router.get('/', async (req, res) => {
         .replace(/[\s\-().+]/g, '')
         .replace(/[^0-9]/g, '')
         .replace(/^00/, '');
-    const sessionType = (req.query.type || 'long').toLowerCase();
     let responseSent = false;
     let sessionCleanedUp = false;
     let pairingDone = false;
@@ -118,7 +115,7 @@ router.get('/', async (req, res) => {
                     if (!code) throw new Error('WhatsApp returned an empty pairing code');
                     console.log(`[pair:${id}] Got code: ${code}`);
                     if (!responseSent && !res.headersSent) {
-                        res.json({ code: code, fallback: sessionType === 'short' && !isConfigured() });
+                        res.json({ code: code });
                         responseSent = true;
                     }
                 } catch (codeErr) {
@@ -172,23 +169,17 @@ router.get('/', async (req, res) => {
 
                     if (!sessionData) { await cleanUpSession(); return; }
 
-                    const compressedData = zlib.gzipSync(sessionData);
-                    const b64data = compressedData.toString('base64');
-                    const fullSession = SESSION_PREFIX + b64data;
-
-                    let msgText;
-                    if (isConfigured() && sessionType === 'short') {
-                        const shortId = await saveSession(fullSession);
-                        msgText = `${SESSION_PREFIX}${shortId}`;
-                    } else {
-                        msgText = fullSession;
-                    }
+                    // Match the reference pairing implementation: the
+                    // session is the complete creds.json encoded as base64
+                    // with the GuruTech prefix. Keep the prefix in config so
+                    // every generated ID starts with GURU~.
+                    const sessionId = SESSION_PREFIX + sessionData.toString('base64');
 
                     await delay(5000);
                     let sessionSent = false, sendAttempts = 0;
                     while (sendAttempts < 5 && !sessionSent) {
                         try {
-                            await Panther.sendMessage(Panther.user.id, { text: msgText });
+                            await Panther.sendMessage(Panther.user.id, { text: sessionId });
                             sessionSent = true;
                             console.log(`[pair:${id}] Session sent successfully`);
                         } catch (sendError) {
