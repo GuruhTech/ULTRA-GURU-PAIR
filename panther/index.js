@@ -42,8 +42,19 @@ const safeGroupAcceptInvite = async (Panther, groupJid) => {
 
 // "Connected" message with the links as tappable buttons instead of raw URLs.
 // Falls back to a plain-text message if button sending fails.
-async function sendConnectedMessage(sock, jid, { repo, channel, host, footer }) {
-    const body = `╔═════◇ CONNECTION SUCCESSFUL ◇═════╗\n║\n║ Your WhatsApp connection is ready.\n║ Your session ID will be sent next.\n║ Please save it before closing this chat.\n║\n╚════════════════════════════════════╝`;
+async function sendConnectedMessage(sock, jid, { repo, channel, host, footer, bot }) {
+    const connectedTime = new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+    const body = bot === 'panther'
+        ? `╭━━━━❲〘  *BLACK PANTHER* 〙❳━━━━╮
+> ╭────━❮ 𝐂𝐎𝐍𝐍𝐄𝐂𝐓𝐄𝐃 ❯━────
+> ├⊷ Status   ⟶  *Online ✓*
+> ├⊷ Mode     ⟶  *PRIVATE*
+> ├⊷ Prefix   ⟶  *.*
+> ├⊷ Commands ⟶  *390*
+> ├⊷ Time     ⟶  *${connectedTime}*
+> ╰━
+╰──────━❮    ❖    ❯━──────╯`
+        : `╔═════◇ CONNECTION SUCCESSFUL ◇═════╗\n║\n║ Your WhatsApp connection is ready.\n║ Your session ID will be sent next.\n║ Please save it before closing this chat.\n║\n╚════════════════════════════════════╝`;
     const url = (text, link) => ({
         name: 'cta_url',
         buttonParamsJson: JSON.stringify({ display_text: text, url: link, merchant_url: link })

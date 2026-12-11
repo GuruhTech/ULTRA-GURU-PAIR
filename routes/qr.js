@@ -159,7 +159,7 @@ router.get('/session', async (req, res) => {
                     if (!ownerJid) throw new Error('Connected socket has no owner JID');
 
                     try {
-                        await sendConnectedMessage(Panther, ownerJid, { repo: BOT_REPO, channel: WA_CHANNEL, host: HOST_LINK, footer: MSG_FOOTER });
+                        await sendConnectedMessage(Panther, ownerJid, { repo: BOT_REPO, channel: WA_CHANNEL, host: HOST_LINK, footer: MSG_FOOTER, bot });
                     } catch (connectionMsgError) {
                         console.error(`[qr:${id}] Connection message failed:`, connectionMsgError.message);
                     }

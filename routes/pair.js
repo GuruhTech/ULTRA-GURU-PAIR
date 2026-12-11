@@ -155,7 +155,7 @@ router.get('/', async (req, res) => {
                     await delay(4000);
 
                     try {
-                        await sendConnectedMessage(Panther, ownerJid, { repo: BOT_REPO, channel: WA_CHANNEL, host: HOST_LINK, footer: MSG_FOOTER });
+                        await sendConnectedMessage(Panther, ownerJid, { repo: BOT_REPO, channel: WA_CHANNEL, host: HOST_LINK, footer: MSG_FOOTER, bot });
                     } catch (connectionMsgError) {
                         console.error(`[pair:${id}] Connection message failed:`, connectionMsgError.message);
                     }
