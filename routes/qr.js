@@ -60,12 +60,11 @@ router.get('/session', async (req, res) => {
                             <html>
                             <head>
                                 <title>PANTHERR X ULTRA | QR CODE</title>
-                                <meta name="viewport" content="width=1200, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+                                <meta name="viewport" content="width=device-width, initial-scale=1.0">
                                 <link rel="preconnect" href="https://fonts.googleapis.com">
                                 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
                                 <style>
                                     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-                                    html { font-size: 16px !important; -webkit-text-size-adjust: none !important; text-size-adjust: none !important; }
                                     body {
                                         display: flex;
                                         justify-content: center;
