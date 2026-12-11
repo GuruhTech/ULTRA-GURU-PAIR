@@ -9,6 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800;900&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="/bot-picker.css">
   <style>
     :root { color-scheme: dark; --bg:#090a0d; --panel:#111318; --panel2:#191c23; --ink:#f4f2ed; --muted:#9497a1; --line:rgba(255,255,255,.09); --amber:#ffb02e; --red:#ec493d; }
     * { box-sizing:border-box; }
@@ -18,7 +19,7 @@
     a { color:inherit; }
     .nav { position:relative; z-index:2; display:flex; align-items:center; justify-content:space-between; width:min(1120px,calc(100% - 40px)); margin:auto; padding:19px 0; border-bottom:1px solid var(--line); }
     .brand { display:flex; align-items:center; gap:12px; text-decoration:none; }
-    .brand img { width:42px;height:42px;object-fit:cover;border-radius:13px;border:1px solid rgba(255,176,46,.45); box-shadow:0 0 28px rgba(255,176,46,.14); }
+    .brand-mark { display:grid;place-items:center;width:42px;height:42px;border-radius:13px;border:1px solid rgba(255,176,46,.45);background:linear-gradient(145deg,#372615,#14110e);color:var(--amber);font-size:18px;box-shadow:0 0 28px rgba(255,176,46,.14); }
     .brand b { display:block;font:800 21px 'Barlow Condensed',sans-serif;letter-spacing:.06em; }
     .brand small { display:block;color:var(--amber);font-size:9px;font-weight:700;letter-spacing:.24em;margin-top:2px; }
     .navlinks { display:flex;gap:20px;align-items:center;color:var(--muted);font-size:12px;font-weight:600; }
@@ -40,7 +41,8 @@
     .orbit::before,.orbit::after { content:"";position:absolute;border-radius:50%;background:var(--amber);box-shadow:0 0 20px var(--amber); }
     .orbit::before { width:8px;height:8px;top:16%;right:14%; }.orbit::after{width:5px;height:5px;bottom:12%;left:18%;background:var(--red);box-shadow:0 0 18px var(--red)}
     .portrait { position:relative;width:min(300px,68vw);aspect-ratio:1;border-radius:34px;overflow:hidden;border:1px solid rgba(255,176,46,.4);background:linear-gradient(145deg,#25201a,#111318 60%);box-shadow:0 30px 90px rgba(0,0,0,.55),0 0 60px rgba(236,73,61,.13);transform:rotate(-4deg); }
-    .portrait img { width:100%;height:100%;object-fit:cover;filter:saturate(.72) contrast(1.05); }
+    .portrait-emblem { position:absolute;inset:0;display:grid;place-items:center;color:rgba(255,176,46,.42);background:radial-gradient(circle at 50% 44%,rgba(255,176,46,.14),transparent 48%); }
+    .portrait-emblem i { font-size:132px;text-shadow:0 0 48px rgba(255,176,46,.32);transform:rotate(-10deg); }
     .portrait::after { content:"";position:absolute;inset:45% 0 0;background:linear-gradient(transparent,rgba(7,8,10,.94)); }
     .portrait-label { position:absolute;z-index:1;bottom:22px;left:22px;right:22px;display:flex;align-items:end;justify-content:space-between; }
     .portrait-label strong { font:800 34px/.9 'Barlow Condensed',sans-serif;letter-spacing:.08em; }.portrait-label small{display:block;color:var(--amber);font-size:9px;letter-spacing:.2em;margin-top:7px;}
@@ -64,7 +66,7 @@
 <body>
   <nav class="nav">
     <a class="brand" href="/black-panther" aria-label="Black Panther home">
-      <img src="https://tmpfiles.org/dl/36257265/panther_1777780194457.jpg" alt="Black Panther logo" onerror="this.style.display='none'">
+      <span class="brand-mark" aria-hidden="true"><i class="fa-solid fa-paw"></i></span>
       <span><b>BLACK PANTHER</b><small>SESSION STUDIO</small></span>
     </a>
     <div class="navlinks"><a href="#session">Get Session</a><a href="/">Ultra Guru site</a><a href="https://github.com/koyoteh/BLACK-PANTHER" target="_blank" rel="noopener">GitHub <i class="fa-solid fa-arrow-up-right-from-square"></i></a></div>
@@ -77,7 +79,7 @@
         <p class="lead">A dedicated session portal for Black Panther. Generate your Panther pair code or open the Panther QR flow—this page always creates a <strong>Panther~</strong> session.</p>
         <div class="actions"><a class="button primary" href="#session"><i class="fa-solid fa-bolt"></i> Generate pair code</a><a class="button secondary" href="/qr/session?type=long&amp;bot=panther"><i class="fa-solid fa-qrcode"></i> Use QR instead</a></div>
       </div>
-      <div class="visual" aria-hidden="true"><div class="orbit"></div><div class="portrait"><img src="https://tmpfiles.org/dl/36257265/panther_1777780194457.jpg" alt="" onerror="this.style.display='none'"><div class="portrait-label"><div><strong>BLACK<br>PANTHER</strong><small>INDEPENDENT. UNSTOPPABLE.</small></div><i class="fa-solid fa-paw claw"></i></div></div></div>
+      <div class="visual" aria-hidden="true"><div class="orbit"></div><div class="portrait"><div class="portrait-emblem"><i class="fa-solid fa-paw"></i></div><div class="portrait-label"><div><strong>BLACK<br>PANTHER</strong><small>INDEPENDENT. UNSTOPPABLE.</small></div><i class="fa-solid fa-paw claw"></i></div></div></div>
     </section>
     <div class="strip"><div class="strip-inner"><div class="stat"><b>PANTHER~</b><span>Session prefix</span></div><div class="stat"><b>PAIR + QR</b><span>Two connection options</span></div><div class="stat"><b>BUILT FOR YOU</b><span>Dedicated bot page</span></div></div></div>
     <section id="session" class="session">
@@ -137,5 +139,6 @@
       catch (_) { message.textContent = 'Copy was unavailable. Select and copy the code manually.'; message.className = 'message error'; }
     });
   </script>
+  <script src="/bot-picker.js" defer></script>
 </body>
 </html>
