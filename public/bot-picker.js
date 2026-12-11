@@ -51,7 +51,7 @@
     rememberBot(bot);
     setSessionLinks(bot);
 
-    if (path === '/' && bot === 'panther') {
+    if (bot === 'panther' && path !== '/black-panther') {
       window.location.assign('/black-panther');
       return;
     }
