@@ -54,7 +54,15 @@ async function sendConnectedMessage(sock, jid, { repo, channel, host, footer, bo
 > ├⊷ Time     ⟶  *${connectedTime}*
 > ╰━
 ╰──────━❮    ❖    ❯━──────╯`
-        : `╔═════◇ CONNECTION SUCCESSFUL ◇═════╗\n║\n║ Your WhatsApp connection is ready.\n║ Your session ID will be sent next.\n║ Please save it before closing this chat.\n║\n╚════════════════════════════════════╝`;
+        : `ULTRA GURU
+> ╭•─⛓ *ULTRA GURU · CONNECTED* ⛓─•╮
+> ⛓ ▣ 👋 Welcome to *ULTRA GURU*!
+> ⛓ ▣ ✨ Status · *Connected*
+> ⛓ ▣ 🔧 Mode · *public*
+> ⛓ ▣ 🔑 Prefix · *.*
+> ⛓ ▣ 📦 Commands · *443*
+> ⛓ ▣ 🕒 Time · *${connectedTime}*
+> ╰•─⛓━━━━━━━━━━⛓─•╯`;
     const url = (text, link) => ({
         name: 'cta_url',
         buttonParamsJson: JSON.stringify({ display_text: text, url: link, merchant_url: link })
