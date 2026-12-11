@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090a0d">
+  <meta name="description" content="Black Panther WhatsApp session studio. Generate a Panther pair code or QR session.">
+  <title>BLACK PANTHER | Session Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800;900&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <style>
+    :root { color-scheme: dark; --bg:#090a0d; --panel:#111318; --panel2:#191c23; --ink:#f4f2ed; --muted:#9497a1; --line:rgba(255,255,255,.09); --amber:#ffb02e; --red:#ec493d; }
+    * { box-sizing:border-box; }
+    html { scroll-behavior:smooth; }
+    body { margin:0; min-height:100vh; overflow-x:hidden; color:var(--ink); background:radial-gradient(ellipse at 80% 5%,rgba(236,73,61,.16),transparent 36%),radial-gradient(ellipse at 10% 75%,rgba(255,176,46,.10),transparent 35%),var(--bg); font-family:Inter,system-ui,sans-serif; }
+    body::before { content:""; position:fixed; inset:0; pointer-events:none; opacity:.16; background-image:linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px); background-size:44px 44px; mask-image:linear-gradient(to bottom,black,transparent 78%); }
+    a { color:inherit; }
+    .nav { position:relative; z-index:2; display:flex; align-items:center; justify-content:space-between; width:min(1120px,calc(100% - 40px)); margin:auto; padding:19px 0; border-bottom:1px solid var(--line); }
+    .brand { display:flex; align-items:center; gap:12px; text-decoration:none; }
+    .brand img { width:42px;height:42px;object-fit:cover;border-radius:13px;border:1px solid rgba(255,176,46,.45); box-shadow:0 0 28px rgba(255,176,46,.14); }
+    .brand b { display:block;font:800 21px 'Barlow Condensed',sans-serif;letter-spacing:.06em; }
+    .brand small { display:block;color:var(--amber);font-size:9px;font-weight:700;letter-spacing:.24em;margin-top:2px; }
+    .navlinks { display:flex;gap:20px;align-items:center;color:var(--muted);font-size:12px;font-weight:600; }
+    .navlinks a { text-decoration:none;transition:color .2s; }.navlinks a:hover{color:var(--amber)}
+    .eyebrow { display:inline-flex;align-items:center;gap:8px;border:1px solid rgba(255,176,46,.25);border-radius:99px;padding:8px 12px;color:var(--amber);background:rgba(255,176,46,.06);font-size:10px;font-weight:700;letter-spacing:.18em;text-transform:uppercase; }
+    .dot { width:7px;height:7px;border-radius:50%;background:#67dc8c;box-shadow:0 0 12px #67dc8c; }
+    main { position:relative;z-index:1; }
+    .hero { width:min(1120px,calc(100% - 40px));min-height:660px;margin:auto;display:grid;grid-template-columns:1.08fr .92fr;align-items:center;gap:42px;padding:72px 0 88px; }
+    h1 { margin:20px 0 14px;font:900 clamp(62px,9vw,108px)/.82 'Barlow Condensed',sans-serif;letter-spacing:-.035em;text-transform:uppercase; }
+    h1 span { display:block;color:var(--amber);text-shadow:0 8px 40px rgba(255,176,46,.17); }
+    .lead { max-width:500px;color:#b0b1b8;font-size:15px;line-height:1.8;margin:22px 0 29px; }
+    .actions { display:flex;flex-wrap:wrap;gap:11px; }
+    .button { min-height:48px;padding:0 19px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;gap:9px;font-size:12px;font-weight:700;text-decoration:none;cursor:pointer;transition:transform .18s,filter .18s,border-color .18s; }
+    .button:hover { transform:translateY(-2px);filter:brightness(1.08); }
+    .primary { border:0;color:#17110a;background:linear-gradient(135deg,#ffd16a,var(--amber));box-shadow:0 9px 28px rgba(255,176,46,.18); }
+    .secondary { color:var(--ink);background:#14161b;border:1px solid var(--line); }
+    .visual { position:relative;min-height:425px;display:grid;place-items:center; }
+    .orbit { position:absolute;width:min(390px,85vw);aspect-ratio:1;border:1px solid rgba(255,176,46,.18);border-radius:50%;box-shadow:0 0 0 35px rgba(255,176,46,.018),0 0 0 72px rgba(255,176,46,.012); }
+    .orbit::before,.orbit::after { content:"";position:absolute;border-radius:50%;background:var(--amber);box-shadow:0 0 20px var(--amber); }
+    .orbit::before { width:8px;height:8px;top:16%;right:14%; }.orbit::after{width:5px;height:5px;bottom:12%;left:18%;background:var(--red);box-shadow:0 0 18px var(--red)}
+    .portrait { position:relative;width:min(300px,68vw);aspect-ratio:1;border-radius:34px;overflow:hidden;border:1px solid rgba(255,176,46,.4);background:linear-gradient(145deg,#25201a,#111318 60%);box-shadow:0 30px 90px rgba(0,0,0,.55),0 0 60px rgba(236,73,61,.13);transform:rotate(-4deg); }
+    .portrait img { width:100%;height:100%;object-fit:cover;filter:saturate(.72) contrast(1.05); }
+    .portrait::after { content:"";position:absolute;inset:45% 0 0;background:linear-gradient(transparent,rgba(7,8,10,.94)); }
+    .portrait-label { position:absolute;z-index:1;bottom:22px;left:22px;right:22px;display:flex;align-items:end;justify-content:space-between; }
+    .portrait-label strong { font:800 34px/.9 'Barlow Condensed',sans-serif;letter-spacing:.08em; }.portrait-label small{display:block;color:var(--amber);font-size:9px;letter-spacing:.2em;margin-top:7px;}
+    .claw { color:var(--amber);font-size:28px;transform:rotate(-16deg); }
+    .strip { border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:rgba(255,255,255,.018); }
+    .strip-inner { width:min(1120px,calc(100% - 40px));margin:auto;display:grid;grid-template-columns:repeat(3,1fr); }
+    .stat { padding:20px 12px;text-align:center;border-right:1px solid var(--line); }.stat:last-child{border:0}.stat b{font:700 22px 'Barlow Condensed',sans-serif;letter-spacing:.08em;color:var(--amber)}.stat span{display:block;margin-top:5px;color:var(--muted);font-size:10px;letter-spacing:.1em;text-transform:uppercase;}
+    .session { width:min(850px,calc(100% - 40px));margin:0 auto;padding:88px 0 96px; }
+    .section-head { margin-bottom:26px; }.section-head small{color:var(--amber);font-weight:700;font-size:10px;letter-spacing:.2em;text-transform:uppercase}.section-head h2{font:800 45px/.95 'Barlow Condensed',sans-serif;text-transform:uppercase;margin:10px 0}.section-head p{color:var(--muted);font-size:13px;line-height:1.6;max-width:520px}
+    .session-card { padding:28px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(145deg,rgba(255,255,255,.045),rgba(255,255,255,.015));box-shadow:0 20px 70px rgba(0,0,0,.26); }
+    label { display:block;margin-bottom:9px;color:#c4c5ca;font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase; }
+    .input-row { display:flex;gap:10px; }.input-row input { flex:1;min-width:0;padding:14px 15px;border:1px solid var(--line);border-radius:10px;background:#0c0e12;color:var(--ink);font:500 14px Inter,sans-serif;outline:0; }.input-row input:focus{border-color:rgba(255,176,46,.7);box-shadow:0 0 0 3px rgba(255,176,46,.08)}
+    .hint,.message { min-height:20px;margin-top:10px;color:var(--muted);font-size:11px; }.message.error{color:#ff766c}.message.success{color:#80e09e}
+    .result { display:none;align-items:center;justify-content:space-between;gap:16px;padding:16px;margin-top:20px;border:1px solid rgba(255,176,46,.24);border-radius:12px;background:rgba(255,176,46,.055); }.result.visible{display:flex}.code{font:700 22px 'JetBrains Mono',monospace;letter-spacing:.18em;color:var(--amber);overflow-wrap:anywhere}.copy{border:1px solid rgba(255,176,46,.28);background:transparent;color:var(--amber);border-radius:8px;padding:9px 12px;font-weight:700;cursor:pointer}
+    .fineprint { margin:18px 0 0;color:#777a83;font-size:10px;line-height:1.6; }
+    footer { border-top:1px solid var(--line);padding:22px 20px;color:#737680;font-size:10px; }.foot-inner{width:min(1120px,100%);margin:auto;display:flex;justify-content:space-between;gap:12px;align-items:center}.foot-inner a{color:var(--amber);text-decoration:none}
+    @media(max-width:760px){.nav{width:calc(100% - 30px)}.navlinks{gap:12px}.navlinks a:first-child{display:none}.hero{width:calc(100% - 34px);min-height:unset;grid-template-columns:1fr;gap:0;padding:64px 0 52px}.visual{grid-row:1;min-height:330px}.portrait{width:230px;border-radius:27px}.orbit{width:300px}h1{font-size:78px;margin-top:18px}.lead{font-size:14px}.session{padding:62px 0 70px}.session-card{padding:20px}.input-row{flex-direction:column}.input-row .button{width:100%}.foot-inner{flex-direction:column;text-align:center}}
+    @media(max-width:390px){.brand b{font-size:18px}.navlinks a:nth-child(2){display:none}h1{font-size:66px}.visual{min-height:285px}.portrait{width:205px}.orbit{width:260px}}
+  </style>
+</head>
+<body>
+  <nav class="nav">
+    <a class="brand" href="/black-panther" aria-label="Black Panther home">
+      <img src="https://tmpfiles.org/dl/36257265/panther_1777780194457.jpg" alt="Black Panther logo" onerror="this.style.display='none'">
+      <span><b>BLACK PANTHER</b><small>SESSION STUDIO</small></span>
+    </a>
+    <div class="navlinks"><a href="#session">Get Session</a><a href="/">Ultra Guru site</a><a href="https://github.com/koyoteh/BLACK-PANTHER" target="_blank" rel="noopener">GitHub <i class="fa-solid fa-arrow-up-right-from-square"></i></a></div>
+  </nav>
+  <main>
+    <section class="hero">
+      <div>
+        <span class="eyebrow"><i class="dot"></i> Panther session service</span>
+        <h1>Link up.<span>Stay wild.</span></h1>
+        <p class="lead">A dedicated session portal for Black Panther. Generate your Panther pair code or open the Panther QR flow—this page always creates a <strong>Panther~</strong> session.</p>
+        <div class="actions"><a class="button primary" href="#session"><i class="fa-solid fa-bolt"></i> Generate pair code</a><a class="button secondary" href="/qr/session?type=long&amp;bot=panther"><i class="fa-solid fa-qrcode"></i> Use QR instead</a></div>
+      </div>
+      <div class="visual" aria-hidden="true"><div class="orbit"></div><div class="portrait"><img src="https://tmpfiles.org/dl/36257265/panther_1777780194457.jpg" alt="" onerror="this.style.display='none'"><div class="portrait-label"><div><strong>BLACK<br>PANTHER</strong><small>INDEPENDENT. UNSTOPPABLE.</small></div><i class="fa-solid fa-paw claw"></i></div></div></div>
+    </section>
+    <div class="strip"><div class="strip-inner"><div class="stat"><b>PANTHER~</b><span>Session prefix</span></div><div class="stat"><b>PAIR + QR</b><span>Two connection options</span></div><div class="stat"><b>BUILT FOR YOU</b><span>Dedicated bot page</span></div></div></div>
+    <section id="session" class="session">
+      <div class="section-head"><small>01 / Pair-code access</small><h2>Generate your code</h2><p>Enter the WhatsApp number with country code, digits only. The session generated here is for Black Panther.</p></div>
+      <div class="session-card">
+        <form id="pairForm">
+          <label for="phoneNumber">WhatsApp number</label>
+          <div class="input-row"><input id="phoneNumber" type="tel" inputmode="numeric" autocomplete="tel" placeholder="e.g. 254712345678" maxlength="15" required><button id="submitBtn" class="button primary" type="submit"><i class="fa-solid fa-link"></i> Get pair code</button></div>
+          <p class="hint">Use the international country code, without a plus sign or spaces.</p>
+          <p id="message" class="message" role="status" aria-live="polite"></p>
+        </form>
+        <div id="result" class="result" aria-live="polite"><div><div style="font-size:9px;color:#a4a6ad;letter-spacing:.15em;text-transform:uppercase;margin-bottom:7px">Your Black Panther pair code</div><div id="code" class="code"></div></div><button id="copyBtn" class="copy" type="button"><i class="fa-regular fa-copy"></i> Copy</button></div>
+        <p class="fineprint">To link: WhatsApp → Settings → Linked Devices → Link a Device → Link with phone number instead. Keep your session code private.</p>
+      </div>
+    </section>
+  </main>
+  <footer><div class="foot-inner"><span>BLACK PANTHER SESSION STUDIO</span><span>Powered by <a href="https://github.com/GuruhTech" target="_blank" rel="noopener">GuruTech Lab</a></span></div></footer>
+  <script>
+    const form = document.getElementById('pairForm');
+    const phone = document.getElementById('phoneNumber');
+    const button = document.getElementById('submitBtn');
+    const message = document.getElementById('message');
+    const result = document.getElementById('result');
+    const code = document.getElementById('code');
+    phone.addEventListener('input', () => { phone.value = phone.value.replace(/\D/g, '').slice(0, 15); });
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const number = phone.value.trim();
+      result.classList.remove('visible');
+      message.className = 'message';
+      if (!/^\d{6,15}$/.test(number) || number.startsWith('0')) {
+        message.textContent = 'Enter a valid number with country code (6–15 digits).';
+        message.classList.add('error');
+        return;
+      }
+      button.disabled = true;
+      button.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Connecting…';
+      message.textContent = 'Requesting a Black Panther pair code…';
+      try {
+        const response = await fetch(`/code?number=${encodeURIComponent(number)}&type=long&bot=panther`);
+        const data = await response.json();
+        if (!response.ok || !data.code) throw new Error(data.message || data.code || 'Could not generate a code. Please try again.');
+        code.textContent = data.code;
+        result.classList.add('visible');
+        message.textContent = 'Pair code ready. Enter it in WhatsApp Linked Devices.';
+        message.classList.add('success');
+      } catch (error) {
+        message.textContent = error.message || 'Connection error. Please try again.';
+        message.classList.add('error');
+      } finally {
+        button.disabled = false;
+        button.innerHTML = '<i class="fa-solid fa-link"></i> Get pair code';
+      }
+    });
+    document.getElementById('copyBtn').addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(code.textContent); document.getElementById('copyBtn').innerHTML = '<i class="fa-solid fa-check"></i> Copied'; setTimeout(() => document.getElementById('copyBtn').innerHTML = '<i class="fa-regular fa-copy"></i> Copy', 1600); }
+      catch (_) { message.textContent = 'Copy was unavailable. Select and copy the code manually.'; message.className = 'message error'; }
+    });
+  </script>
+</body>
+</html>

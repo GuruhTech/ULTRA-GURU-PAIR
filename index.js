@@ -26,6 +26,12 @@ app.get("/", (req, res) => {
     });
 });
 
+app.get("/black-panther", (req, res) => {
+    res.sendFile(path.join(__dirname, "public", "black-panther.html"), { dotfiles: "allow" }, (err) => {
+        if (err) res.status(500).send("Error serving page: " + err.message);
+    });
+});
+
 app.get("/qr", (req, res) => {
     res.sendFile(path.join(__dirname, "public", "qr.html"), { dotfiles: "allow" }, (err) => {
         if (err) res.status(500).send("Error serving page: " + err.message);
