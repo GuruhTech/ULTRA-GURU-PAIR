@@ -167,15 +167,36 @@
     }
     .qr-link:hover { border-color: var(--green); color: var(--green-bright); }
     .steps { margin: 20px 2px 0; color: var(--muted); font-size: 11px; line-height: 1.7; text-align: center; }
+    .guide-card {
+      margin-top: 16px;
+      padding: 20px 22px;
+      background: rgba(31, 44, 52, .72);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+    }
+    .guide-title { margin: 0 0 14px; font-size: 15px; line-height: 1.4; }
+    .guide-list { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
+    .guide-list li { display: flex; align-items: flex-start; gap: 10px; min-width: 0; color: var(--muted); font-size: 12px; line-height: 1.55; }
+    .step-number { width: 22px; height: 22px; flex: 0 0 22px; display: grid; place-items: center; color: var(--green-bright); background: var(--green-soft); border-radius: 50%; font-size: 11px; font-weight: 700; }
+    .guide-copy { min-width: 0; overflow-wrap: anywhere; }
+    .guide-copy code { color: var(--ink); font: inherit; font-weight: 700; }
     footer { padding: 18px 16px 24px; color: #819099; font-size: 10px; text-align: center; }
     footer a { color: var(--green-bright); text-decoration: none; }
     @media (max-width: 480px) {
       .site-header { min-height: 66px; }
       main { padding-top: 36px; }
       .pair-card { padding: 20px 17px; }
+      .guide-card { padding: 18px 16px; }
       .intro p { font-size: 13px; }
       .result { align-items: flex-start; }
       .copy-button { flex: 0 0 auto; }
+    }
+    @media (max-width: 360px) {
+      .site-header { flex-wrap: wrap; padding: 8px 0; row-gap: 8px; }
+      .brand { flex: 1 1 180px; min-width: 0; }
+      .brand > span:last-child { min-width: 0; }
+      .brand-name { overflow-wrap: anywhere; }
+      .switch-link { margin-left: auto; }
     }
   </style>
 </head>
@@ -200,8 +221,8 @@
     <section class="pair-card" aria-label="Black Panther pair-code form">
       <form id="pairForm">
         <label for="phoneNumber">WhatsApp number</label>
-        <input class="phone-input" id="phoneNumber" type="tel" inputmode="numeric" autocomplete="tel" placeholder="Country code and number" maxlength="15" required>
-        <p class="hint">Enter digits only, including your country code. Do not include a plus sign.</p>
+        <input class="phone-input" id="phoneNumber" type="tel" inputmode="numeric" autocomplete="tel" placeholder="e.g. 254712345678" maxlength="15" required>
+        <p class="hint">Enter digits only, including your country code, without a plus sign. Example: <strong>254712345678</strong>.</p>
         <button class="primary-button" id="submitBtn" type="submit">Get pair code</button>
         <p class="message" id="message" role="status" aria-live="polite"></p>
       </form>
@@ -213,6 +234,17 @@
 
       <a class="qr-link" href="/qr/session?type=long&amp;bot=panther">Use QR code instead</a>
       <p class="steps">WhatsApp → Settings → Linked Devices → Link a Device. Keep your session code private.</p>
+    </section>
+
+    <section class="guide-card" aria-labelledby="guideTitle">
+      <h2 class="guide-title" id="guideTitle">How to link with a pair code</h2>
+      <ol class="guide-list">
+        <li><span class="step-number">1</span><span class="guide-copy">Enter your WhatsApp number with country code, using digits only (for example, <code>254712345678</code>).</span></li>
+        <li><span class="step-number">2</span><span class="guide-copy">Tap <strong>Get pair code</strong> and wait for your code.</span></li>
+        <li><span class="step-number">3</span><span class="guide-copy">Open WhatsApp → <strong>Settings → Linked Devices → Link a Device</strong>.</span></li>
+        <li><span class="step-number">4</span><span class="guide-copy">Choose <strong>Link with phone number instead</strong>, then enter the pair code.</span></li>
+        <li><span class="step-number">5</span><span class="guide-copy">Your Black Panther session will be sent to your WhatsApp chat. Keep it private.</span></li>
+      </ol>
     </section>
   </main>
 
